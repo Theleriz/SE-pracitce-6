@@ -1,0 +1,5 @@
+$ PW_MODULE=fake-pw.mjs node docs/lesson-13/ui-check/duration-message.mjs after
+FAKE MODULE: top-level code executed by duration-message.mjs
+fake-pw.mjs:2
+export const chromium = { launch: async () => { throw new Error("fake chromium, stopping here"); } };
+                                                      ^

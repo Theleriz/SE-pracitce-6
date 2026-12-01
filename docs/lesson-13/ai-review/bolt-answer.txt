@@ -1,0 +1,37 @@
+Read-only review of PR fix/duration-feedback — three passes
+
+Pass 1 — Security reviewer
+
+S1 — Security — docs/lesson-13/ui-check/duration-message.mjs, line 6 — Low
+The script dynamically imports whatever module path is set in the PW_MODULE environment variable (and line 15 uses BROWSER for the browser executable). This is operator-controlled, not user input, so it is not exploitable through the app — but the script will execute arbitrary code from any path handed to it, which matters if it is ever run in CI or a shared environment where env vars are not fully trusted.
+Verify: PW_MODULE=./anything.mjs node docs/lesson-13/ui-check/duration-message.mjs after — the script will attempt to import that file and run its top-level code.
+
+S2 — Security — src/contract/roomContract.ts, new line ~84 (if (duration > MAX_DURATION)), and lowcode/appsmith/RoomCheck.js, new line ~38 (if (d > this.MAX_DURATION)) — Low
+Both files moved the "too long" branch ahead of the NaN/shape check, and both interpolate the parsed value straight into the message (tooLongMessage(duration) / d + " minutes is too long…"). This is safe only if parseDuration is guaranteed to return a finite number. If it can return a numeric string or a non-integer, that value is echoed back into the message text (in the Appsmith version via plain string concatenation). The comment in src/utils.ts ("always a parsed whole number, never raw user text") asserts this but nothing in the diff enforces it.
+Verify: read parseDuration in each file, then try inputs 121.5 (is a non-integer echoed?) and 1e999 (does the message read "Infinity minutes is too long"?). If parseDuration can return a string, try an input that survives it unchanged.
+
+No other security findings: the message contains no secrets, no HTML/DOM sink is introduced, and the check results (status, reason code) do not change.
+
+Pass 2 — Performance reviewer
+
+No findings. I specifically checked: the reordered conditions in RoomCheck.js and roomContract.ts do the same or less work per call (NaN fails the > MAX comparison and falls through, as before); tooLongMessage is a trivial template string; and the UI script's loops and screenshots are one-off developer tooling, not shipped code. There is no hot path affected by this diff.
+
+Pass 3 — Test reviewer
+
+T1 — Test — src/contract/roomContract.ts and src/utils.ts (hunks at lines ~84 and ~44) — High
+The core behavior change (the new message text, and the promise that the reason code stays INVALID_DURATION / TOO_LONG) ships with no unit test. Nothing in the diff asserts the new message for 121 minutes, the boundary (120 accepted, 121 rejected), or that the code is unchanged. If an existing test asserts the old exact string ("Booking cannot exceed 120 minutes (2 hours).") it would now fail — the diff shows no test updated either way.
+Verify: rg -n "too long|INVALID_DURATION|TOO_LONG" src/ and npm test — look for any test covering duration 121 and whether suite passes.
+
+T2 — Test — docs/lesson-13/ui-check/duration-message.mjs, lines 30–46 — Medium
+The UI script captures status, reasonCode and message but never asserts anything: no expected values are compared, nothing throws on mismatch, and the script always exits 0. It is evidence collection, not a check — a regression in the message or the reason code would produce a successful run.
+Verify: run the script against a build where you deliberately revert the message; it still completes successfully and writes green-looking JSON.
+
+T3 — Test — docs/lesson-13/ui-check/duration-message.mjs, lines 49–58 — Medium
+The full-checker section has no bookings-unchanged fingerprint check, although it also performs a check against fictional booking data — the fingerprint before/after comparison exists only in the one-room loop (lines 27–33). Since the PR promise is "booking data must not change", the section most likely to touch bookings is the one not guarded. Additionally the reason filter /minute|120/ (line 55) matches loosely and is never compared to expected text.
+Verify: run the script, then compare the JSON reasons for the full-checker entry against the actual reason list shown in the screenshot — the regex also matches unrelated reasons containing "minute".
+
+T4 — Test — docs/lesson-13/ui-check/duration-message.mjs, line 8 — Low
+The before|after argument is only used in output filenames; the script never compares a "before" run against an "after" run. So it cannot itself demonstrate the fix, only document each state separately — weaker evidence than the naming implies.
+Verify: run it twice with different labels; the only difference is file names, no diffing or assertion happens.
+
+Summary of the review: the runtime change itself is small and safe — no security or performance problems in the shipped code, provided parseDuration really only returns numbers (S2, worth a quick look). The main gap is evidence: the change has no unit tests guarding the new message or the unchanged reason codes (T1), and the new UI script records results without asserting them (T2–T4). I made no changes to any file; this was a text-only review of the pasted diff.
