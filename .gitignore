@@ -1,0 +1,33 @@
+# Dependencies and build output (generated, never committed)
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Secrets: real keys stay in the local environment only
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs, caches and temporary files
+*.log
+npm-debug.log*
+.cache/
+.eslintcache
+tmp/
+temp/
+*.tmp
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local-only submission drafts
+submission/
