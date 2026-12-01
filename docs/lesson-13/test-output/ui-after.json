@@ -21,7 +21,7 @@
     "input": "start 12:00, duration 121",
     "status": "INVALID_INPUT",
     "reasonCode": "INVALID_DURATION",
-    "message": "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings.",
+    "message": "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it to 120 minutes or less.",
     "screenshot": "after-one-room-121-desktop.png"
   },
   {
@@ -37,7 +37,7 @@
     "input": "start 12:00, duration 121",
     "status": "INVALID_INPUT",
     "reasonCode": "INVALID_DURATION",
-    "message": "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings.",
+    "message": "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it to 120 minutes or less.",
     "screenshot": "after-one-room-121-mobile.png"
   },
   {
@@ -51,7 +51,7 @@
     "view": "full-checker",
     "input": "Study Room 204, 10:00–12:01",
     "reasons": [
-      "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings.",
+      "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it to 120 minutes or less.",
       "• Bookings may not exceed 120 minutes."
     ],
     "screenshot": "after-full-checker-121.png"
