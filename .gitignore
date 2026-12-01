@@ -31,3 +31,12 @@ Thumbs.db
 
 # Local-only submission drafts
 submission/
+
+# AI assistant tools, caches, and local prompts
+.claude/
+.cursor/
+.gemini/
+.aider*
+.opencode/
+CLAUDE.md
+prompt-se-p6.md
