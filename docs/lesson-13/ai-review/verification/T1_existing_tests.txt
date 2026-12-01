@@ -1,0 +1,21 @@
+$ grep -rn "too long" src lowcode --include=*.test.ts   (branch fix/duration-feedback @ d30456f)
+src/explain/explain.test.ts:54:  it("T1b too long (over 120 minutes) is explained as TOO_LONG", async () => {
+
+$ grep -n "exceed 120\|T06\|T07\|\"T4\"\|\"T5\"" src/utils.test.ts src/contract/data.ts
+src/contract/data.ts:36:  { id: "T4", title: "Duration = 0", ac: "AC2, AC6",
+src/contract/data.ts:39:  { id: "T5", title: "Duration = 121 minutes", ac: "AC2, AC6",
+src/utils.test.ts:104:  it("T06: exactly 120 min (720–840) -> available", () => {
+src/utils.test.ts:110:  it("T07: 121 min (720–841) -> unavailable", () => {
+src/utils.test.ts:113:    checkAndAssert(room, 720, 841, bookings, "unavailable", [/exceed 120/]);
+
+$ npm test
+ ✓ src/regression.test.ts (2 tests) 2ms
+ ✓ src/risk.test.ts (6 tests) 3ms
+ ✓ src/utils.test.ts (18 tests) 6ms
+ ✓ src/explain/review.test.ts (11 tests) 5ms
+ ✓ src/contract/roomContract.test.ts (34 tests) 9ms
+ ✓ server/explainHandler.test.ts (5 tests) 27ms
+ ✓ lowcode/appsmith/parity.test.ts (10 tests) 35ms
+ ✓ src/explain/explain.test.ts (23 tests) 107ms
+ Test Files  8 passed (8)
+      Tests  109 passed (109)

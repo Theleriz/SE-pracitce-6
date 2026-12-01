@@ -1,0 +1,158 @@
+READ-ONLY REVIEW. Do not create, edit or delete any file, do not run commands, do not install anything. Answer in text only.
+
+Below is the diff of a pull request (branch fix/duration-feedback into main) for a Smart Campus Room Availability Checker. The change should only improve the validation message for a booking longer than 120 minutes. Booking decisions, reason codes and the fictional booking data must not change.
+
+Review the diff three times, as three separate reviewers:
+1. Security reviewer: permissions, secrets, unsafe input handling, anything from user input that reaches the message.
+2. Performance reviewer: unnecessary work, regressions.
+3. Test reviewer: missing cases, weak assertions, evidence quality.
+
+For every finding give: an ID (S1, P1, T1 ...), the reviewer role, file and line from the diff, severity (Low / Medium / High), what is wrong, and how I can verify it myself (a command or an input to try). If a reviewer has no finding, say so. Do not invent line numbers: if you cannot point to a line in the diff, say that.
+
+DIFF:
+diff --git a/docs/lesson-13/ui-check/duration-message.mjs b/docs/lesson-13/ui-check/duration-message.mjs
+new file mode 100644
+index 0000000..b458296
+--- /dev/null
++++ b/docs/lesson-13/ui-check/duration-message.mjs
+@@ -0,0 +1,70 @@
++// Lesson 13 – captures the validation message for a 121-minute request (Issue #1).
++// Usage: PW_MODULE=<path to playwright-core/index.mjs> node docs/lesson-13/ui-check/duration-message.mjs <before|after> [url]
++// Output: docs/lesson-13/screenshots/<label>-*.png and docs/lesson-13/test-output/ui-<label>.json
++import { writeFileSync, mkdirSync } from "node:fs";
++import { pathToFileURL } from "node:url";
++
++const { chromium } = await import(process.env.PW_MODULE ? pathToFileURL(process.env.PW_MODULE).href : "playwright-core");
++const LABEL = process.argv[2] ?? "after";
++const URL = process.argv[3] ?? "http://localhost:5180/";
++const SHOTS = "docs/lesson-13/screenshots";
++const OUT = "docs/lesson-13/test-output";
++mkdirSync(SHOTS, { recursive: true });
++mkdirSync(OUT, { recursive: true });
++
++const browser = await chromium.launch({
++  executablePath: process.env.BROWSER ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
++});
++const results = [];
++
++// 1) One-room check tab: start 12:00, duration 0 / 120 / 121, room not blocked.
++for (const viewport of [{ width: 1280, height: 900, tag: "desktop" }, { width: 375, height: 900, tag: "mobile" }]) {
++  const page = await browser.newPage({ viewport });
++  await page.goto(URL);
++  await page.getByText("Seminar Room 7").first().waitFor();
++  const before = await page.getByTestId("fingerprint").innerText();
++  for (const duration of viewport.tag === "desktop" ? ["0", "120", "121"] : ["121"]) {
++    await page.fill("#now", "09:30");
++    await page.fill("#start-time", "12:00");
++    await page.fill("#duration", duration);
++    await page.setChecked("#blocked", false);
++    await page.getByRole("button", { name: "Check availability" }).click();
++    const card = page.getByTestId("result");
++    const row = {
++      view: "one-room",
++      viewport: viewport.tag,
++      input: `start 12:00, duration ${duration}`,
++      status: await card.getAttribute("data-status"),
++      reasonCode: await card.getAttribute("data-code"),
++      message: await page.getByTestId("result-message").innerText(),
++    };
++    if (duration === "121") {
++      row.screenshot = `${LABEL}-one-room-121-${viewport.tag}.png`;
++      await card.scrollIntoViewIfNeeded();
++      await page.screenshot({ path: `${SHOTS}/${row.screenshot}`, fullPage: viewport.tag === "mobile" });
++    }
++    results.push(row);
++    console.log(`${row.view} ${row.viewport} ${row.input}: ${row.status} ${row.reasonCode} – ${row.message}`);
++  }
++  const after = await page.getByTestId("fingerprint").innerText();
++  results.push({ view: "one-room", viewport: viewport.tag, bookingsUnchanged: before === after, before, after });
++  console.log(`bookings unchanged (${viewport.tag}): ${before === after}`);
++  await page.close();
++}
++
++// 2) Full checker tab: Study Room 204 (free 10:00–12:01), 10:00–12:01 (121 minutes).
++const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
++await page.goto(`${URL}#full`);
++await page.getByText("Study Room 204").first().click();
++await page.getByLabel("Start exact time").fill("10:00");
++await page.getByLabel("End exact time").fill("12:01");
++await page.getByRole("button", { name: "Check Availability" }).click();
++const reasons = await page.locator("li").filter({ hasText: /minute|120/ }).allInnerTexts();
++await page.getByText(/120 minutes/).first().scrollIntoViewIfNeeded();
++const shot = `${LABEL}-full-checker-121.png`;
++await page.screenshot({ path: `${SHOTS}/${shot}` });
++results.push({ view: "full-checker", input: "Study Room 204, 10:00–12:01", reasons, screenshot: shot });
++console.log(`full-checker 10:00–12:01: ${reasons.join(" | ")}`);
++
++writeFileSync(`${OUT}/ui-${LABEL}.json`, JSON.stringify(results, null, 2) + "\n");
++await browser.close();
+diff --git a/lowcode/appsmith/RoomCheck.js b/lowcode/appsmith/RoomCheck.js
+index d002fba..cbe2fb1 100644
+--- a/lowcode/appsmith/RoomCheck.js
++++ b/lowcode/appsmith/RoomCheck.js
+@@ -35,7 +35,10 @@ export default {
+     const start = this.toMinutes(startTime);
+     if (isNaN(start)) return invalid("INVALID_START", "Please enter a start time as HH:MM (for example 12:00).");
+     const d = this.parseDuration(duration);
+-    if (isNaN(d) || d <= 0 || d > this.MAX_DURATION)
++    if (d > this.MAX_DURATION)
++      return invalid("INVALID_DURATION", d + " minutes is too long: a booking cannot exceed " + this.MAX_DURATION +
++        " minutes (2 hours). Shorten it or split it into two bookings.");
++    if (isNaN(d) || d <= 0)
+       return invalid("INVALID_DURATION", "Duration must be a whole number of minutes from 1 to " + this.MAX_DURATION + ".");
+     if (start <= now) return invalid("START_IN_PAST", "Start time must be in the future (after " + this.toLabel(now) + ").");
+     const end = start + d;
+diff --git a/src/contract/roomContract.ts b/src/contract/roomContract.ts
+index 631e50d..8f4ea3a 100644
+--- a/src/contract/roomContract.ts
++++ b/src/contract/roomContract.ts
+@@ -13,7 +13,7 @@
+  *   - a blocked room is unavailable                  (AC4)
+  *   - overlap with an existing booking is unavailable, touching ends are allowed (AC3, T7)
+  */
+-import { MAX_DURATION, MINUTES_PER_DAY, labelToMinutes, minutesToLabel, overlaps } from "../utils";
++import { MAX_DURATION, MINUTES_PER_DAY, labelToMinutes, minutesToLabel, overlaps, tooLongMessage } from "../utils";
+ 
+ export interface ContractBooking {
+   readonly id: string;
+@@ -81,7 +81,11 @@ export function validateInput(input: RoomCheckInput): ValidInput | ValidationFai
+     return { code: "INVALID_START", message: "Please enter a start time as HH:MM (for example 12:00)." };
+   }
+   const duration = parseDuration(input.durationMinutes);
+-  if (Number.isNaN(duration) || duration <= 0 || duration > MAX_DURATION) {
++  if (duration > MAX_DURATION) {
++    // Same reason code as before; only the feedback is more specific (Issue #1).
++    return { code: "INVALID_DURATION", message: tooLongMessage(duration) };
++  }
++  if (Number.isNaN(duration) || duration <= 0) {
+     return {
+       code: "INVALID_DURATION",
+       message: `Duration must be a whole number of minutes from 1 to ${MAX_DURATION}.`,
+diff --git a/src/utils.ts b/src/utils.ts
+index 82ba1da..91b14d4 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -15,6 +15,14 @@ export function labelToMinutes(label: string): number {
+   return Number(match[1]) * 60 + Number(match[2]);
+ }
+ 
++/**
++ * Feedback for a request longer than MAX_DURATION (Issue #1, AC6). Text only: the caller keeps
++ * its reason code and decision. `minutes` is always a parsed whole number, never raw user text.
++ */
++export function tooLongMessage(minutes: number): string {
++  return `${minutes} minutes is too long: a booking cannot exceed ${MAX_DURATION} minutes (2 hours). Shorten it or split it into two bookings.`;
++}
++
+ export function validateInterval(start: number, end: number, currentTime: number): ValidationResult {
+   if (![start, end, currentTime].every(Number.isInteger)) {
+     return { ok: false, reason: "Please enter valid times.", code: "INVALID_TIME" };
+@@ -33,7 +41,7 @@ export function validateInterval(start: number, end: number, currentTime: number
+     };
+   }
+   if (end - start > MAX_DURATION) {
+-    return { ok: false, reason: `Booking cannot exceed ${MAX_DURATION} minutes (2 hours).`, code: "TOO_LONG" };
++    return { ok: false, reason: tooLongMessage(end - start), code: "TOO_LONG" };
+   }
+   return { ok: true, reason: "" };
+ }

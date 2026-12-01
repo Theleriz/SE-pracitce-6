@@ -1,0 +1,9 @@
+$ git checkout main (a5eda21, OLD message) ; node docs/lesson-13/ui-check/duration-message.mjs after
+one-room desktop start 12:00, duration 0: INVALID_INPUT INVALID_DURATION – Duration must be a whole number of minutes from 1 to 120.
+one-room desktop start 12:00, duration 120: AVAILABLE AVAILABLE – The room is free from 12:00 to 14:00.
+one-room desktop start 12:00, duration 121: INVALID_INPUT INVALID_DURATION – Duration must be a whole number of minutes from 1 to 120.
+bookings unchanged (desktop): true
+one-room mobile start 12:00, duration 121: INVALID_INPUT INVALID_DURATION – Duration must be a whole number of minutes from 1 to 120.
+bookings unchanged (mobile): true
+full-checker 10:00–12:01: Booking cannot exceed 120 minutes (2 hours). | • Bookings may not exceed 120 minutes.
+exit code: 0

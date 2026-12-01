@@ -1,0 +1,18 @@
+$ npx vitest run (probe: checkRoom + RoomCheck.check, start 12:00, now 09:30, branch fix/duration-feedback @ d30456f)
+# inputs 5 and 6 are the numbers 1e999 and Infinity (printed as null by JSON)
+"121" (string) parse=121 | TS: INVALID_DURATION "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings." | JS same=true
+"121.5" (string) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+121.5 (number) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+"1e999" (string) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+null (number) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+null (number) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+"Infinity" (string) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+"0121" (string) parse=121 | TS: INVALID_DURATION "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings." | JS same=true
+" 121 " (string) parse=121 | TS: INVALID_DURATION "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings." | JS same=true
+"9999" (string) parse=9999 | TS: INVALID_DURATION "9999 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings." | JS same=true
+"10000" (string) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+"121abc" (string) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+"<b>121</b>" (string) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+"121\n" (string) parse=121 | TS: INVALID_DURATION "121 minutes is too long: a booking cannot exceed 120 minutes (2 hours). Shorten it or split it into two bookings." | JS same=true
+"١٢١" (string) parse=NaN | TS: INVALID_DURATION "Duration must be a whole number of minutes from 1 to 120." | JS same=true
+      Tests  1 passed (1)
