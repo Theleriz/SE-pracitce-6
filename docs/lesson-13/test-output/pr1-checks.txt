@@ -1,0 +1,21 @@
+$ npm test   (branch fix/duration-feedback, 2026-12-01 18:42)
+ RUN  v2.1.9 C:/projects/Software engineering/SE-Practice-13
+ ✓ src/regression.test.ts (2 tests) 14ms
+ ✓ src/risk.test.ts (6 tests) 17ms
+ ✓ src/utils.test.ts (18 tests) 31ms
+ ✓ src/explain/review.test.ts (11 tests) 28ms
+ ✓ src/contract/roomContract.test.ts (34 tests) 40ms
+ ✓ server/explainHandler.test.ts (5 tests) 52ms
+ ✓ src/explain/explain.test.ts (23 tests) 723ms
+ ✓ lowcode/appsmith/parity.test.ts (10 tests) 879ms
+   ✓ Appsmith RoomCheck == code-based checkRoom > agrees on 3 000 generated inputs (times, durations, blocked flag, odd strings) 815ms
+ Test Files  8 passed (8)
+      Tests  109 passed (109)
+   Start at  18:42:21
+   Duration  6.95s (transform 5.03s, setup 0ms, collect 6.64s, tests 1.78s, environment 19ms, prepare 13.54s)
+
+$ npm run typecheck && npm run lint && npm run build
+typecheck: OK (0 errors)
+lint: OK (0 problems)
+✓ 1581 modules transformed.
+✓ built in 15.85s
