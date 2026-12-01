@@ -125,6 +125,15 @@ It finished with exit code 0 and wrote `ui-after.json` with the old text. So the
 
 None of the AI findings changes my human review of PR #3. My three review comments (wrong "split it into two bookings" advice, the 5-digit edge, the hardcoded "(2 hours)") were not found by Bolt.
 
+## Update after the author's fix
+
+After my human review the author pushed `82d48f0` and `e5f2199` to PR #3 (head is now `e5f2199`). I re-ran `npm test` (109 passed), typecheck, lint and build on that head and approved the PR.
+
+- The AI review above was done on `d30456f`, and all line numbers in this log refer to that commit.
+- On `e5f2199` the reviewed lines moved: `src/utils.ts` 22–24 → 29–31 and 44 → 51, `lowcode/appsmith/RoomCheck.js` 38 → 45. `src/contract/roomContract.ts:84` did not move.
+- `docs/lesson-13/ui-check/duration-message.mjs` was not changed by the fix, so S1, T2, T3 and T4 are still valid as written.
+- The message text changed ("Shorten it to 120 minutes or less.", and "(2 hours)" is now derived from `MAX_DURATION`). This came from the human review, not from an AI finding. The `S2_probe.txt` output shows the old wording, the conclusion (only 1 to 4 digits reach the message) is the same.
+
 ## What I learned from this
 
 - 3 of 11 claims were wrong and all three had the same cause: the AI saw only the diff and guessed about code it could not see (`parseDuration`, the existing tests). Each guess sounded confident.
