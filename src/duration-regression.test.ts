@@ -47,6 +47,14 @@ describe("Issue #2 – duration boundary regression (0, 120, 121 min)", () => {
     expect(result.message).not.toMatch(/too long/i);
   });
 
+  it('5-digit duration "10000" is rejected by checkRoom without the "too long" message', () => {
+    const result = checkRoom(contractInput({ durationMinutes: "10000" }), CONTRACT_BOOKINGS);
+    expect(result.available).toBe(false);
+    expect(result.status).toBe("INVALID_INPUT");
+    expect(result.reasonCode).toBe("INVALID_DURATION");
+    expect(result.message).not.toMatch(/too long/i);
+  });
+
   it("duration 120 (inclusive boundary) is accepted by checkRoom when free", () => {
     const result = checkRoom(contractInput({ startTime: "12:00", durationMinutes: "120" }), CONTRACT_BOOKINGS);
     expect(result.available).toBe(true);

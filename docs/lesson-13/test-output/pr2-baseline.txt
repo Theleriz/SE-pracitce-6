@@ -1,33 +1,47 @@
-$ npm test   (branch main @ a5eda21, 2026-12-01 18:51)
- RUN  v2.1.9 /home/fedor/Developments/SE-pracitce-6
+# Baseline checks on main @ a5eda21 (2026-12-01 21:44 +05)
 
- ✓ server/explainHandler.test.ts (5)
- ✓ src/regression.test.ts (2)
- ✓ src/risk.test.ts (6)
- ✓ src/utils.test.ts (18)
- ✓ lowcode/appsmith/parity.test.ts (10)
- ✓ src/contract/roomContract.test.ts (34)
- ✓ src/explain/explain.test.ts (23)
- ✓ src/explain/review.test.ts (11)
+$ npm test
+npm notice run smart-campus-room-checker@0.0.0 test
+npm notice run vitest run
 
- Test Files  8 passed (8)
-      Tests  109 passed (109)
-   Start at  18:51:35
-   Duration  582ms (transform 274ms, setup 0ms, collect 492ms, tests 193ms, environment 1ms, prepare 1.34s)
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90m/tmp/se-p6-baseline[39m
+
+ [32m✓[39m src/regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/risk.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/utils.test.ts [2m([22m[2m18 tests[22m[2m)[22m[90m 21[2mms[22m[39m
+ [32m✓[39m src/explain/review.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 19[2mms[22m[39m
+ [32m✓[39m server/explainHandler.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 36[2mms[22m[39m
+ [32m✓[39m src/contract/roomContract.test.ts [2m([22m[2m34 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+ [32m✓[39m lowcode/appsmith/parity.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 150[2mms[22m[39m
+ [32m✓[39m src/explain/explain.test.ts [2m([22m[2m23 tests[22m[2m)[22m[90m 155[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m109 passed[39m[22m[90m (109)[39m
+[2m   Start at [22m 21:44:26
+[2m   Duration [22m 1.15s[2m (transform 767ms, setup 0ms, collect 1.35s, tests 419ms, environment 3ms, prepare 2.47s)[22m
+
+[exit code 0]
 
 $ npm run typecheck
-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json
-typecheck: OK (0 errors)
+npm notice run smart-campus-room-checker@0.0.0 typecheck
+npm notice run tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json
+[exit code 0]
 
 $ npm run lint
-eslint .
-lint: OK (0 problems)
+npm notice run smart-campus-room-checker@0.0.0 lint
+npm notice run eslint .
+[exit code 0]
 
 $ npm run build
-vite build
+npm notice run smart-campus-room-checker@0.0.0 build
+npm notice run vite build
 vite v5.4.21 building for production...
+transforming...
 ✓ 1581 modules transformed.
+rendering chunks...
+computing gzip size...
 dist/index.html                   0.72 kB │ gzip:  0.40 kB
 dist/assets/index-DmLV-tgi.css   17.61 kB │ gzip:  4.20 kB
 dist/assets/index-5_hXG42M.js   188.27 kB │ gzip: 58.84 kB
-✓ built in 5.92s
+✓ built in 7.99s
+[exit code 0]
