@@ -13,7 +13,7 @@
  *   - a blocked room is unavailable                  (AC4)
  *   - overlap with an existing booking is unavailable, touching ends are allowed (AC3, T7)
  */
-import { MAX_DURATION, MINUTES_PER_DAY, labelToMinutes, minutesToLabel, overlaps } from "../utils";
+import { MAX_DURATION, MINUTES_PER_DAY, labelToMinutes, minutesToLabel, overlaps, tooLongMessage } from "../utils";
 
 export interface ContractBooking {
   readonly id: string;
@@ -81,7 +81,11 @@ export function validateInput(input: RoomCheckInput): ValidInput | ValidationFai
     return { code: "INVALID_START", message: "Please enter a start time as HH:MM (for example 12:00)." };
   }
   const duration = parseDuration(input.durationMinutes);
-  if (Number.isNaN(duration) || duration <= 0 || duration > MAX_DURATION) {
+  if (duration > MAX_DURATION) {
+    // Same reason code as before; only the feedback is more specific (Issue #1).
+    return { code: "INVALID_DURATION", message: tooLongMessage(duration) };
+  }
+  if (Number.isNaN(duration) || duration <= 0) {
     return {
       code: "INVALID_DURATION",
       message: `Duration must be a whole number of minutes from 1 to ${MAX_DURATION}.`,

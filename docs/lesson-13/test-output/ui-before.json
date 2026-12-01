@@ -1,0 +1,59 @@
+[
+  {
+    "view": "one-room",
+    "viewport": "desktop",
+    "input": "start 12:00, duration 0",
+    "status": "INVALID_INPUT",
+    "reasonCode": "INVALID_DURATION",
+    "message": "Duration must be a whole number of minutes from 1 to 120."
+  },
+  {
+    "view": "one-room",
+    "viewport": "desktop",
+    "input": "start 12:00, duration 120",
+    "status": "AVAILABLE",
+    "reasonCode": "AVAILABLE",
+    "message": "The room is free from 12:00 to 14:00."
+  },
+  {
+    "view": "one-room",
+    "viewport": "desktop",
+    "input": "start 12:00, duration 121",
+    "status": "INVALID_INPUT",
+    "reasonCode": "INVALID_DURATION",
+    "message": "Duration must be a whole number of minutes from 1 to 120.",
+    "screenshot": "before-one-room-121-desktop.png"
+  },
+  {
+    "view": "one-room",
+    "viewport": "desktop",
+    "bookingsUnchanged": true,
+    "before": "3 bookings · #c36cc934",
+    "after": "3 bookings · #c36cc934"
+  },
+  {
+    "view": "one-room",
+    "viewport": "mobile",
+    "input": "start 12:00, duration 121",
+    "status": "INVALID_INPUT",
+    "reasonCode": "INVALID_DURATION",
+    "message": "Duration must be a whole number of minutes from 1 to 120.",
+    "screenshot": "before-one-room-121-mobile.png"
+  },
+  {
+    "view": "one-room",
+    "viewport": "mobile",
+    "bookingsUnchanged": true,
+    "before": "3 bookings · #c36cc934",
+    "after": "3 bookings · #c36cc934"
+  },
+  {
+    "view": "full-checker",
+    "input": "Study Room 204, 10:00–12:01",
+    "reasons": [
+      "Booking cannot exceed 120 minutes (2 hours).",
+      "• Bookings may not exceed 120 minutes."
+    ],
+    "screenshot": "before-full-checker-121.png"
+  }
+]
