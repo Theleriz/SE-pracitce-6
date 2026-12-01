@@ -22,6 +22,13 @@ export default {
     return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
   },
 
+  // "120 minutes (2 hours)", derived from MAX_DURATION (same as maxDurationLabel in src/utils.ts).
+  maxDurationLabel() {
+    const hours = this.MAX_DURATION / 60;
+    if (!Number.isInteger(hours)) return this.MAX_DURATION + " minutes";
+    return this.MAX_DURATION + " minutes (" + hours + (hours === 1 ? " hour)" : " hours)");
+  },
+
   parseDuration(raw) {
     const text = typeof raw === "number" ? String(raw) : String(raw ?? "").trim();
     return /^\d{1,4}$/.test(text) ? Number(text) : NaN;
@@ -36,8 +43,8 @@ export default {
     if (isNaN(start)) return invalid("INVALID_START", "Please enter a start time as HH:MM (for example 12:00).");
     const d = this.parseDuration(duration);
     if (d > this.MAX_DURATION)
-      return invalid("INVALID_DURATION", d + " minutes is too long: a booking cannot exceed " + this.MAX_DURATION +
-        " minutes (2 hours). Shorten it or split it into two bookings.");
+      return invalid("INVALID_DURATION", d + " minutes is too long: a booking cannot exceed " + this.maxDurationLabel() +
+        ". Shorten it to " + this.MAX_DURATION + " minutes or less.");
     if (isNaN(d) || d <= 0)
       return invalid("INVALID_DURATION", "Duration must be a whole number of minutes from 1 to " + this.MAX_DURATION + ".");
     if (start <= now) return invalid("START_IN_PAST", "Start time must be in the future (after " + this.toLabel(now) + ").");

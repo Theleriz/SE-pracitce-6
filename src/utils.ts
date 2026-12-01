@@ -15,12 +15,19 @@ export function labelToMinutes(label: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
+/** "120 minutes (2 hours)": the hours part is derived from MAX_DURATION, so the text cannot drift from the rule. */
+function maxDurationLabel(): string {
+  const hours = MAX_DURATION / 60;
+  if (!Number.isInteger(hours)) return `${MAX_DURATION} minutes`;
+  return `${MAX_DURATION} minutes (${hours} ${hours === 1 ? "hour" : "hours"})`;
+}
+
 /**
  * Feedback for a request longer than MAX_DURATION (Issue #1, AC6). Text only: the caller keeps
  * its reason code and decision. `minutes` is always a parsed whole number, never raw user text.
  */
 export function tooLongMessage(minutes: number): string {
-  return `${minutes} minutes is too long: a booking cannot exceed ${MAX_DURATION} minutes (2 hours). Shorten it or split it into two bookings.`;
+  return `${minutes} minutes is too long: a booking cannot exceed ${maxDurationLabel()}. Shorten it to ${MAX_DURATION} minutes or less.`;
 }
 
 export function validateInterval(start: number, end: number, currentTime: number): ValidationResult {
