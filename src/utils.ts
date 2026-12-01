@@ -15,6 +15,14 @@ export function labelToMinutes(label: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
+/**
+ * Feedback for a request longer than MAX_DURATION (Issue #1, AC6). Text only: the caller keeps
+ * its reason code and decision. `minutes` is always a parsed whole number, never raw user text.
+ */
+export function tooLongMessage(minutes: number): string {
+  return `${minutes} minutes is too long: a booking cannot exceed ${MAX_DURATION} minutes (2 hours). Shorten it or split it into two bookings.`;
+}
+
 export function validateInterval(start: number, end: number, currentTime: number): ValidationResult {
   if (![start, end, currentTime].every(Number.isInteger)) {
     return { ok: false, reason: "Please enter valid times.", code: "INVALID_TIME" };
@@ -33,7 +41,7 @@ export function validateInterval(start: number, end: number, currentTime: number
     };
   }
   if (end - start > MAX_DURATION) {
-    return { ok: false, reason: `Booking cannot exceed ${MAX_DURATION} minutes (2 hours).`, code: "TOO_LONG" };
+    return { ok: false, reason: tooLongMessage(end - start), code: "TOO_LONG" };
   }
   return { ok: true, reason: "" };
 }

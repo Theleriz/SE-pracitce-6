@@ -35,7 +35,10 @@ export default {
     const start = this.toMinutes(startTime);
     if (isNaN(start)) return invalid("INVALID_START", "Please enter a start time as HH:MM (for example 12:00).");
     const d = this.parseDuration(duration);
-    if (isNaN(d) || d <= 0 || d > this.MAX_DURATION)
+    if (d > this.MAX_DURATION)
+      return invalid("INVALID_DURATION", d + " minutes is too long: a booking cannot exceed " + this.MAX_DURATION +
+        " minutes (2 hours). Shorten it or split it into two bookings.");
+    if (isNaN(d) || d <= 0)
       return invalid("INVALID_DURATION", "Duration must be a whole number of minutes from 1 to " + this.MAX_DURATION + ".");
     if (start <= now) return invalid("START_IN_PAST", "Start time must be in the future (after " + this.toLabel(now) + ").");
     const end = start + d;
